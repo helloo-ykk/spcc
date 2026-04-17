@@ -1,0 +1,56 @@
+def macro_processor(lines):
+    MNT = {}   
+    MDT = []   
+
+    i = 0
+    while i < len(lines):
+        line = lines[i].strip()
+
+        if line == "MACRO":
+            i += 1
+            parts = lines[i].strip().split()
+            macro_name = parts[0]
+
+            
+            MNT[macro_name] = len(MDT)
+
+            i += 1
+            
+            while lines[i].strip() != "MEND":
+                MDT.append(lines[i].strip())
+                i += 1
+
+            MDT.append("MEND")  
+
+        i += 1
+
+    return MNT, MDT
+
+
+# Example input
+code = [
+    "MACRO",
+    "INCR A",
+    "LDA A",
+    "ADD =1",
+    "STA A",
+    "MEND",
+    "MACRO",
+    "DECR B",
+    "LDA B",
+    "SUB =1",
+    "STA B",
+    "MEND"
+]
+
+mnt, mdt = macro_processor(code)
+
+# Display MNT
+print("MNT (Macro Name Table):")
+for name, index in mnt.items():
+    print(f"{name} -> {index}")
+
+# Display MDT
+print("\nMDT (Macro Definition Table):")
+for i, line in enumerate(mdt):
+    print(f"{i} : {line}")

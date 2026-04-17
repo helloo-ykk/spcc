@@ -1,0 +1,42 @@
+
+def compute_first(symbol, grammar, first, visited):
+    if symbol not in grammar:  
+        return {symbol}
+
+    if symbol in visited:
+        return set()
+
+    visited.add(symbol)
+    result = set()
+
+    for production in grammar[symbol]:
+        for char in production:
+            temp = compute_first(char, grammar, first, visited.copy())
+            result.update(temp - {'ε'})
+
+            if 'ε' not in temp:
+                break
+        else:
+            result.add('ε')
+
+    return result
+
+
+# Grammar input (example)
+grammar = {
+    'E': ['TR'],
+    'R': ['+TR', 'ε'],
+    'T': ['FY'],
+    'Y': ['*FY', 'ε'],
+    'F': ['(E)', 'i']
+}
+
+# Compute FIRST for all non-terminals
+first = {}
+for non_terminal in grammar:
+    first[non_terminal] = compute_first(non_terminal, grammar, first, set())
+
+# Print FIRST sets
+print("FIRST Sets:\n")
+for nt in first:
+    print(f"FIRST({nt}) = {{ {', '.join(first[nt])} }}")

@@ -1,0 +1,70 @@
+OPTAB = {"MOVER": "04", "MOVEM": "05", "ADD": "01", "SUB": "02"}
+REG = {"AREG": "1", "BREG": "2", "CREG": "3"}
+
+LC = 0
+symbol_table = {}
+literal_table = {}
+intermediate_code = []
+
+program = [
+    "START 100",
+    "MOVER AREG =5",
+    "ADD BREG X",
+    "X DS 1",
+    "SUB CREG =1",
+    "END"
+]
+
+for line in program:
+    parts = line.split()
+
+    if parts[0] == "START":
+        LC = int(parts[1])
+        intermediate_code.append(("AD", "01", LC))
+        continue
+
+    if parts[0] == "END":
+        intermediate_code.append(("AD", "02"))
+        break
+
+    
+    if len(parts) == 3:
+        if parts[1] == "DS":
+            symbol_table[parts[0]] = LC
+            LC += int(parts[2])
+            continue
+        else:
+            opcode, reg, operand = parts
+    else:
+        opcode, reg, operand = parts
+
+    
+    if operand.startswith("="):
+        literal_table[operand] = None
+
+    intermediate_code.append(("IS", OPTAB[opcode], REG[reg], operand))
+    LC += 1
+
+
+for lit in literal_table:
+    literal_table[lit] = LC
+    LC += 1
+
+# OUTPUT
+print("\nSYMBOL TABLE")
+print("Symbol  Address")
+for s, a in symbol_table.items():
+    print(s, "   ", a)
+
+print("\nLITERAL TABLE")
+print("Literal  Address")
+for l, a in literal_table.items():
+    print(l, "   ", a)
+
+print("\nINTERMEDIATE CODE")
+print("Type  Opcode  Operand1  Operand2")
+for ic in intermediate_code:
+    if ic[0] == "AD":
+        print(ic[0], "   ", ic[1], "   ", ic[2] if len(ic) > 2 else "")
+    else:
+        print(ic[0], "   ", ic[1], "   ", ic[2], "   ", ic[3])

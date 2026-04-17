@@ -1,0 +1,50 @@
+import re
+
+def analyze_text(text):
+    char_count = len(text)
+
+   
+    words = re.findall(r'\b\w+\b', text)
+    word_count = len(words)
+
+    
+    sentence_count = len(re.findall(r'[.!?]', text))
+
+    
+    line_count = text.count('\n') + 1
+
+
+    tab_count = text.count('\t')
+
+    
+    number_count = len(re.findall(r'\b\d+\b', text))
+
+    
+    space_count = text.count(' ')
+
+    return {
+        "Characters": char_count,
+        "Words": word_count,
+        "Sentences": sentence_count,
+        "Lines": line_count,
+        "Tabs": tab_count,
+        "Numbers": number_count,
+        "Blank Spaces": space_count
+    }
+
+
+print("Enter text (Press Ctrl+D or Ctrl+Z to end input):")
+try:
+    text = ""
+    while True:
+        text += input() + "\n"
+except EOFError:
+    pass
+
+
+result = analyze_text(text)
+
+# Display results
+print("\n--- Analysis Result ---")
+for key, value in result.items():
+    print(f"{key}: {value}")

@@ -1,0 +1,76 @@
+%{
+#include <stdio.h>
+#include <stdlib.h>
+
+void yyerror(const char *s);
+int yylex(void);
+%}
+
+%token NUMBER
+
+%%
+input:
+    expr '\n'   { printf("Valid Expression\n"); }
+;
+
+expr:
+      expr '+' term
+    | expr '-' term
+    | term
+;
+
+term:
+      term '*' factor
+    | term '/' factor
+    | factor
+;
+
+factor:
+      '(' expr ')'
+    | NUMBER
+;
+
+%%
+
+void yyerror(const char *s) {
+    printf("Invalid Expression\n");
+}
+
+int main() {
+    printf("Enter Expression: ");
+    yyparse();
+    return 0;
+}
+
+
+Save this program as expr.y (YACC program)
+
+
+
+Save as expr.l (LEX program)
+%{
+#include "y.tab.h"
+%}
+
+%%
+[0-9]+      { return NUMBER; }
+[ \t]       ;   // ignore spaces and tabs
+\n          { return '\n'; }
+.           { return yytext[0]; }
+%%
+
+int yywrap() {
+    return 1;
+}
+
+
+To run
+
+yacc -d expr.y
+lex expr.l
+gcc lex.yy.c y.tab.c -o expr
+./expr
+
+
+
+
